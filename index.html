@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metro Ticket System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Background grid -->
+  <div class="bg-grid"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="6" width="18" height="13" rx="2"/>
+            <path d="M3 11h18M8 6V4M16 6V4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-name">RapidRail</div>
+          <div class="logo-sub">Metro Ticketing System</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#" class="nav-link active" onclick="showPage('booking')">Book Ticket</a>
+        <a href="#" class="nav-link" onclick="showPage('history')">My Tickets</a>
+        <a href="#" class="nav-link" onclick="showPage('routes')">Route Map</a>
+        <a href="#" class="nav-link" onclick="showPage('admin')">Admin</a>
+      </nav>
+      <div class="header-status">
+        <span class="status-dot"></span> System Online
+      </div>
+    </div>
+  </header>
+
+  <!-- PAGE: BOOKING -->
+  <main id="page-booking" class="page active">
+    <div class="container">
+
+      <div class="page-hero">
+        <div class="hero-label">Delhi Metro Rail Corporation</div>
+        <h1 class="hero-title">Book Your Journey</h1>
+        <p class="hero-sub">Fast, cashless, seamless metro ticketing</p>
+      </div>
+
+      <div class="booking-grid">
+
+        <!-- Left: Form -->
+        <div class="form-column">
+
+          <!-- Journey Section -->
+          <div class="card" id="journey-card">
+            <div class="card-header">
+              <span class="card-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+              </span>
+              Journey Details
+            </div>
+
+            <div class="station-selector">
+              <div class="station-box">
+                <label class="field-label">Origin Station</label>
+                <select id="from-station" class="select-field" onchange="updateFare()">
+                  <option value="">Select departure…</option>
+                </select>
+              </div>
+              <button class="swap-btn" onclick="swapStations()" title="Swap stations">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+              </button>
+              <div class="station-box">
+                <label class="field-label">Destination Station</label>
+                <select id="to-station" class="select-field" onchange="updateFare()">
+                  <option value="">Select arrival…</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label">Ticket Type</label>
+                <select id="ticket-type" class="select-field" onchange="updateFare()">
+                  <option value="single">Single Journey</option>
+                  <option value="return">Return Journey</option>
+                  <option value="day">Day Pass</option>
+                  <option value="weekly">7-Day Pass</option>
+                  <option value="monthly">Monthly Pass</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="field-label">Passengers</label>
+                <div class="qty-control">
+                  <button class="qty-btn" onclick="changePax(-1)">−</button>
+                  <span id="pax-display" class="qty-val">1</span>
+                  <button class="qty-btn" onclick="changePax(1)">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label">Travel Date</label>
+                <input type="date" id="travel-date" class="input-field" />
+              </div>
+              <div class="form-group">
+                <label class="field-label">Travel Time</label>
+                <input type="time" id="travel-time" class="input-field" value="09:00" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label">Passenger Category</label>
+              <div class="category-pills">
+                <button class="pill active" onclick="selectCat(this,'adult')" data-cat="adult">Adult</button>
+                <button class="pill" onclick="selectCat(this,'student')" data-cat="student">Student −20%</button>
+                <button class="pill" onclick="selectCat(this,'senior')" data-cat="senior">Senior −50%</button>
+                <button class="pill" onclick="selectCat(this,'disabled')" data-cat="disabled">Differently Abled −75%</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Passenger Info -->
+          <div class="card" id="passenger-card">
+            <div class="card-header">
+              <span class="card-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              Passenger Information
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label">Full Name *</label>
+                <input type="text" id="passenger-name" class="input-field" placeholder="e.g. Priya Sharma" />
+              </div>
+              <div class="form-group">
+                <label class="field-label">Mobile Number *</label>
+                <input type="tel" id="passenger-phone" class="input-field" placeholder="+91 XXXXX XXXXX" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label">Email Address *</label>
+                <input type="email" id="passenger-email" class="input-field" placeholder="name@email.com" />
+              </div>
+              <div class="form-group">
+                <label class="field-label">ID Proof Type</label>
+                <select id="id-type" class="select-field">
+                  <option>Aadhaar Card</option>
+                  <option>PAN Card</option>
+                  <option>Passport</option>
+                  <option>Driving Licence</option>
+                  <option>Voter ID</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="field-label">ID Number</label>
+              <input type="text" id="id-number" class="input-field" placeholder="Enter ID document number" />
+            </div>
+          </div>
+
+          <!-- Payment -->
+          <div class="card" id="payment-card">
+            <div class="card-header">
+              <span class="card-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              </span>
+              Payment Method
+            </div>
+            <div class="payment-options">
+              <label class="pay-option active" onclick="selectPayment(this)">
+                <input type="radio" name="payment" value="upi" checked />
+                <span class="pay-icon">📱</span>
+                <span>UPI</span>
+              </label>
+              <label class="pay-option" onclick="selectPayment(this)">
+                <input type="radio" name="payment" value="card" />
+                <span class="pay-icon">💳</span>
+                <span>Card</span>
+              </label>
+              <label class="pay-option" onclick="selectPayment(this)">
+                <input type="radio" name="payment" value="wallet" />
+                <span class="pay-icon">👜</span>
+                <span>Wallet</span>
+              </label>
+              <label class="pay-option" onclick="selectPayment(this)">
+                <input type="radio" name="payment" value="netbanking" />
+                <span class="pay-icon">🏦</span>
+                <span>Net Banking</span>
+              </label>
+            </div>
+            <div id="upi-field" class="form-group" style="margin-top:14px;">
+              <label class="field-label">UPI ID</label>
+              <input type="text" class="input-field" placeholder="yourname@upi" />
+            </div>
+          </div>
+
+          <div id="error-banner" class="error-banner hidden"></div>
+
+          <button class="btn-primary" onclick="processBooking()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+            Book &amp; Generate Ticket
+          </button>
+
+        </div>
+
+        <!-- Right: Fare & Preview -->
+        <div class="summary-column">
+
+          <div class="card fare-card" id="fare-card">
+            <div class="card-header">
+              <span class="card-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </span>
+              Fare Estimate
+            </div>
+            <div id="fare-empty" class="fare-empty">
+              <div class="fare-empty-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <p>Select stations to calculate fare</p>
+            </div>
+            <div id="fare-content" class="hidden">
+              <div class="fare-big">
+                <div class="fare-label">Total Payable</div>
+                <div id="fare-total" class="fare-amount">₹0</div>
+              </div>
+              <div class="fare-breakdown">
+                <div class="fare-row"><span>Base fare / person</span><span id="fb-base">₹0</span></div>
+                <div class="fare-row"><span>Passengers</span><span id="fb-pax">×1</span></div>
+                <div class="fare-row"><span>Ticket type</span><span id="fb-type">Single</span></div>
+                <div class="fare-row" id="fb-disc-row"><span>Concession</span><span id="fb-disc" class="green-text">−₹0</span></div>
+                <div class="fare-row total-row"><span>Grand Total</span><span id="fb-total">₹0</span></div>
+              </div>
+              <div class="journey-meta">
+                <div class="meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  <span id="meta-line">—</span>
+                </div>
+                <div class="meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span id="meta-dur">—</span>
+                </div>
+                <div class="meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  <span id="meta-dist">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini route visualiser -->
+          <div class="card route-card" id="route-card">
+            <div class="card-header">
+              <span class="card-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+              </span>
+              Route Preview
+            </div>
+            <div id="route-viz" class="route-viz">
+              <p class="route-empty-text">Choose stations to view route</p>
+            </div>
+          </div>
+
+          <!-- Quick Info -->
+          <div class="info-tiles">
+            <div class="info-tile">
+              <div class="info-tile-num">356</div>
+              <div class="info-tile-label">Stations</div>
+            </div>
+            <div class="info-tile">
+              <div class="info-tile-num">392km</div>
+              <div class="info-tile-label">Network</div>
+            </div>
+            <div class="info-tile">
+              <div class="info-tile-num">9</div>
+              <div class="info-tile-label">Lines</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PAGE: TICKET HISTORY -->
+  <main id="page-history" class="page">
+    <div class="container">
+      <div class="page-hero">
+        <div class="hero-label">Your Account</div>
+        <h1 class="hero-title">My Tickets</h1>
+        <p class="hero-sub">View and manage your booked tickets</p>
+      </div>
+
+      <div class="history-controls">
+        <input type="text" id="history-search" class="input-field search-input" placeholder="Search by ticket ID, station, or name…" oninput="filterHistory()" />
+        <select id="history-filter" class="select-field" onchange="filterHistory()" style="width:160px;">
+          <option value="all">All tickets</option>
+          <option value="single">Single Journey</option>
+          <option value="return">Return</option>
+          <option value="day">Day Pass</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+      </div>
+
+      <div id="history-empty" class="empty-state">
+        <div class="empty-icon">🎫</div>
+        <p>No tickets booked yet. <a href="#" onclick="showPage('booking')">Book your first ticket</a></p>
+      </div>
+
+      <div id="history-grid" class="ticket-grid"></div>
+    </div>
+  </main>
+
+  <!-- PAGE: ROUTES -->
+  <main id="page-routes" class="page">
+    <div class="container">
+      <div class="page-hero">
+        <div class="hero-label">Network</div>
+        <h1 class="hero-title">Metro Route Map</h1>
+        <p class="hero-sub">Delhi Metro Rail Corporation — all lines</p>
+      </div>
+
+      <div class="lines-grid">
+        <!-- Lines rendered by JS -->
+      </div>
+
+      <div class="fare-table-wrap card">
+        <div class="card-header">
+          <span class="card-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+          </span>
+          Distance-Based Fare Chart
+        </div>
+        <table class="fare-table">
+          <thead><tr><th>Distance</th><th>Adult</th><th>Student</th><th>Senior</th><th>Differently Abled</th></tr></thead>
+          <tbody id="fare-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- PAGE: ADMIN -->
+  <main id="page-admin" class="page">
+    <div class="container">
+      <div class="page-hero">
+        <div class="hero-label">Dashboard</div>
+        <h1 class="hero-title">Admin Panel</h1>
+        <p class="hero-sub">Real-time overview of ticket operations</p>
+      </div>
+
+      <div class="admin-stats" id="admin-stats"></div>
+
+      <div class="admin-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+            All Bookings
+          </div>
+          <div id="admin-table-wrap">
+            <p style="color:var(--text-muted); font-size:13px;">No bookings yet.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </span>
+            Revenue Breakdown
+          </div>
+          <div id="revenue-bars" class="revenue-bars">
+            <p style="color:var(--text-muted); font-size:13px;">No data yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: Ticket Generated -->
+  <div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-success-ring">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 class="modal-title">Ticket Generated!</h2>
+      <p class="modal-sub" id="modal-sub-text">Your e-ticket has been created and sent to your email.</p>
+
+      <div class="e-ticket" id="e-ticket-card">
+        <div class="e-ticket-header">
+          <div class="e-ticket-logo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18"/></svg>
+            <span>RapidRail Metro</span>
+          </div>
+          <span id="et-type" class="e-ticket-type-badge"></span>
+        </div>
+
+        <div class="e-ticket-route">
+          <div class="e-ticket-station">
+            <div class="et-station-dot from-dot"></div>
+            <div>
+              <div class="et-station-label">From</div>
+              <div id="et-from" class="et-station-name"></div>
+            </div>
+          </div>
+          <div class="e-ticket-line">
+            <div class="e-ticket-dashes"></div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </div>
+          <div class="e-ticket-station">
+            <div class="et-station-dot to-dot"></div>
+            <div>
+              <div class="et-station-label">To</div>
+              <div id="et-to" class="et-station-name"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="e-ticket-meta">
+          <div class="et-meta-item"><div class="et-meta-label">Passenger</div><div id="et-name" class="et-meta-val"></div></div>
+          <div class="et-meta-item"><div class="et-meta-label">Date</div><div id="et-date" class="et-meta-val"></div></div>
+          <div class="et-meta-item"><div class="et-meta-label">Time</div><div id="et-time" class="et-meta-val"></div></div>
+          <div class="et-meta-item"><div class="et-meta-label">Passengers</div><div id="et-pax" class="et-meta-val"></div></div>
+        </div>
+
+        <div class="e-ticket-footer">
+          <div>
+            <div class="et-meta-label">Ticket ID</div>
+            <div id="et-id" class="et-ticket-id"></div>
+          </div>
+          <div style="text-align:right;">
+            <div class="et-meta-label">Amount Paid</div>
+            <div id="et-amount" class="et-amount"></div>
+          </div>
+        </div>
+
+        <div class="e-ticket-barcode">
+          <div id="barcode-bars" class="barcode-bars"></div>
+          <div id="et-barcode-text" class="barcode-text"></div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-outline" onclick="printTicket()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print Ticket
+        </button>
+        <button class="btn-primary" onclick="closeModalBtn()">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
